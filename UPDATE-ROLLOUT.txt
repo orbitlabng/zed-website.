@@ -1,0 +1,55 @@
+ZED website: Rollout (release upload, GitHub links, Download / Update button)
+
+WHERE
+Admin > Rollout (second tab). Everything for releases is on that one screen.
+
+ONE-TIME SETUP (about one minute)
+1. Open Admin > Rollout. If setup is missing, a red box appears.
+2. Press "Copy the setup SQL".
+3. In Supabase open SQL Editor > New query, paste, press Run.
+4. Back in Admin, press "Check again". The release form appears.
+(The same SQL is in supabase/ZED-RELEASES-SETUP.sql. It is safe to run more than once.)
+
+ADD A RELEASE
+1. Choose the plan: General, Pro or Pro Max. Each plan has its own current release.
+2. Type the version, for example 10.25.0.
+3. Either:
+   - Upload the installer file. The site stores it and makes the download link for you.
+     Free Supabase plans allow files up to 50 MB. The full ZED installer is about 180 MB,
+     so for the full installer use the link option, or a paid Supabase plan with a higher limit.
+   - Or paste a link. A GitHub release page, a GitHub "latest" link, or a direct file link all work.
+     For a GitHub release the site finds the .exe for you. The repository must be public.
+4. Press Add release, then press "Test download" on the new row.
+
+THE FULL INSTALLER, NOT THE UPDATE
+The installer (ZED-Setup-....exe, about 180 MB) includes the Electron app, the desktop shortcut and
+the Start menu shortcut. The small update file (app.asar, about 10 MB) does not. The Rollout screen
+refuses app.asar and warns about any installer under 50 MB.
+
+WHAT CUSTOMERS SEE (Account > Download)
+- Never downloaded this plan's release: "Download ZED for Windows"
+- Downloaded an older version: "Update ZED to X"
+- Already have the latest: "Download ZED X again"
+The choice is remembered when they press the button, so it is right the next time they log in.
+
+ROLL BACK
+Press "Switch off (roll back)" on the newest release of a plan. The plan goes back to the previous live release.
+
+NOTES
+- The old download_url setting is a fallback only, used when a plan has no release.
+- Pro and Pro Max customers only see releases for their own plan, so add a release for each plan you ship.
+- Uploaded files are public links (anyone with the link can download). Only live releases are shown to customers.
+
+DOWNLOAD HOSTS (GitHub, Cloudflare R2, Backblaze B2, Supabase)
+- Keep the GitHub release. It stays as a backup.
+- Upload each installer to Cloudflare R2 and Backblaze B2 (their web dashboards), then paste both links in Rollout (the "Other places" fields).
+- Settings > Download host chooses which copy customers get. Change it to switch every customer at once, for example if one host goes down or a trial ends.
+- If the chosen host has no copy for a release, customers get the next one that exists (R2, B2, GitHub, Supabase).
+- Run supabase/ZED-CREDITS-AND-HOSTS.sql once in the SQL Editor (safe to repeat).
+
+CREDITS
+- Settings > "Credits refresh every (hours)" sets the reset window. Default 3 hours.
+- Settings > "Credits each action uses" sets how many credits each action costs. Chat uses the model weight from AI models.
+- Settings > "Reset everyone's credits now" gives every customer full credits immediately.
+- Customers see how many credits they have left and when they refresh.
+- The 3D Imagine builder runs on the desktop without calling the AI, so it uses no credits until the app reports it as an action (for example "imagine_build").
